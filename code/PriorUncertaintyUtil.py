@@ -292,7 +292,7 @@ def SetUpFaultRepresentation(Data, xy_origin, SlipParam=0.04, nPointsDivideList=
         if(vectorPCA1[0]<0):
             vectorPCA1= vectorPCA1*-1
     
-        angle = np.math.atan2(np.linalg.det([vectorPCA1,vectorNorth]),np.dot(vectorPCA1,vectorNorth))
+        angle = np.arctan2(np.linalg.det([vectorPCA1,vectorNorth]),np.dot(vectorPCA1,vectorNorth))
         angle = np.degrees(angle)
         dipdirection= angle+90
         if(dipdirection<0):
@@ -300,9 +300,9 @@ def SetUpFaultRepresentation(Data, xy_origin, SlipParam=0.04, nPointsDivideList=
             
         lengthFault = np.max(xypca[:,0])-np.min(xypca[:,0])
         
-        means = pca.inverse_transform([(np.max(xypca[:,0])+np.min(xypca[:,0]))/2, (np.max(xypca[:,1])+np.min(xypca[:,1]))/2])
-        meanX = means[0]
-        meanY = means[1]
+        means = pca.inverse_transform([[(np.max(xypca[:,0])+np.min(xypca[:,0]))/2, (np.max(xypca[:,1])+np.min(xypca[:,1]))/2]])
+        meanX = means[0][0]
+        meanY = means[0][1]
         targetXmin = 0
         targetXmax = 628
         targetYmin = -100
@@ -350,7 +350,7 @@ def SetUpFaultRepresentation(Data, xy_origin, SlipParam=0.04, nPointsDivideList=
  
         dip = random.uniform(70,85)
         xypcapd = pd.DataFrame({'X': xypca[:,0], 'Y': xypca[:,1]})
-        xypcapd = xypcapd.sort_values(['X','Y'], ascending='True')
+        xypcapd = xypcapd.sort_values(['X','Y'], ascending=True)
         xypca = xypcapd.values
         
         OldX = xypca[:,0]
@@ -448,8 +448,8 @@ def SelectFaultingEvents(ModelParamTable, P):
                     xyAcceptedPairs.append(truexyproposed)
                 else:
                     Idx2Remove = np.nonzero(equivalentEventNumbers==proposedFaultEvent)[0]
-                    FaultZones= np.delete(FaultZones, [Idx2Remove])
-                    equivalentEventNumbers = np.delete(equivalentEventNumbers, [Idx2Remove])
+                    FaultZones= np.delete(FaultZones, Idx2Remove)
+                    equivalentEventNumbers = np.delete(equivalentEventNumbers, Idx2Remove)
                     continue
             else:
                 xyproposed = GI.getfaultXY(ModelParamTable, proposedFaultEvent,P)
@@ -459,8 +459,8 @@ def SelectFaultingEvents(ModelParamTable, P):
             i=i+1
             #theoretically should now remove the chosen elements from the list!
             Idx2Remove = np.nonzero(equivalentEventNumbers==proposedFaultEvent)[0]
-            FaultZones= np.delete(FaultZones, [Idx2Remove])
-            equivalentEventNumbers = np.delete(equivalentEventNumbers, [Idx2Remove])
+            FaultZones= np.delete(FaultZones, Idx2Remove)
+            equivalentEventNumbers = np.delete(equivalentEventNumbers, Idx2Remove)
         
 #        nEvents = len(np.unique(GroupVals))
 #        IndexChoose = np.concatenate(([1,2], random.sample(range(3,nFaultingEvents+3), ScenarioNum)))       
@@ -517,7 +517,7 @@ def OrderFaultingEvents(ModelParamTable, P):
                 EventNumbers.remove(FaultEvent_i)
                 EventNumbers.append(FaultEvent_i)
 
-    P['nFaultPoints'] = P['nFaultPoints'][np.asarray(EventNumbers)-P['nNonFaultingEvents']-1]
+    P['nFaultPoints'] = np.asarray(P['nFaultPoints'])[np.asarray(EventNumbers)-P['nNonFaultingEvents']-1]
     EventNumbers.insert(0, 5)
     EventNumbers.insert(0, 4)
     EventNumbers.insert(0, 3)

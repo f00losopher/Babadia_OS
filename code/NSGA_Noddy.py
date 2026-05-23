@@ -22,10 +22,10 @@ import SimulationUtilities as sim
 import numpy as np
 import pandas as pd
 
-import deap_base as base
-import deap_creator as creator
-import deap_init as init
-import deap_emo as emo
+from deap import base
+from deap import creator
+from deap import tools as init
+from deap.tools import emo
 
 
 def NSGA2_Noddy(HypP):

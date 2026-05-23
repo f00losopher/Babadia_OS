@@ -99,7 +99,7 @@ def LoadResults(folder, DataTypes):
     
     HyperParameters.to_csv(folder+'ParametersWithMismatch.csv')
 
-    MismatchMatrix = np.zeros((np.max(lengthRuns),len(RanIndexList)))*np.NaN
+    MismatchMatrix = np.zeros((np.max(lengthRuns),len(RanIndexList)))*np.nan
     for i in range(len(runsMismatch)):
         MismatchMatrix[0:len(runsMismatch[i]),i] = runsMismatch[i]
     

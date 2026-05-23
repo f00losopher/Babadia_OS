@@ -77,7 +77,7 @@ def calculate_model(historyfile, output_name, outputoption='ALL',
              *.g22 The number of lithological units defined in the history
 
     """
-    folder = os.getcwd()
+    folder = os.path.dirname(os.path.abspath(__file__))
 
     if(Windows):
         noddyEXE = folder+'/noddy.exe'
@@ -350,7 +350,7 @@ def calc_granitetop(P):
     # is greater than a certain expected amount, the value of the granite top
     # for that depth is removed.
     # If there are no intrusions, this whole section can be removed.
-    topgranite[(topgraniteIdx==0)|((topgraniteIdx>21))]=np.NaN
+    topgranite[(topgraniteIdx==0)|((topgraniteIdx>21))]=np.nan
     isnanright = np.pad(topgranite,((0,0),(1,0)), mode='constant')[:, :-1]
     isnanleft = np.pad(topgranite,((0,0),(0,1)), mode='constant')[:, 1:]
     isnantop = np.pad(topgranite,((1,0),(0,0)), mode='constant')[:-1, :]
@@ -375,7 +375,7 @@ def calc_granitetop(P):
 
     
     with np.errstate(invalid='ignore'):
-        topgranite[((np.isnan(isnanTotal))&(topgranite<=-1200))] = np.NaN
+        topgranite[((np.isnan(isnanTotal))&(topgranite<=-1200))] = np.nan
    
     if(np.sum(topgranite<-1500)):
         print('Top of granite is very high in ' + str(np.sum(topgranite<-1500)) +' spots')
@@ -467,7 +467,7 @@ def calc_tracer(P):
     adjMatrix = P['FaultMarkerMatrix'] 
     # If two faults are not connected, need to assign the distance between them
     # to infinity
-    adjMatrix[adjMatrix==0] = np.Inf
+    adjMatrix[adjMatrix==0] = np.inf
     FaultConnectionMatrix = scipy.sparse.csgraph.dijkstra(adjMatrix)
     
     # Check whether the observed connections between wells is simulatedin the

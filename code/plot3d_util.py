@@ -131,8 +131,17 @@ def CalculatePlotStructure(modelfile, plot, cubesize = 250,
                            xy_origin=[317883,4379246, 1200-4000], plotwells =1,
                            outputOption = 1, outputfolder = '', num=0):
     
-    output_name = 'PostProcessing/3dmodel'
+    # Resolve paths relative to this script's directory to allow running from any CWD
+    import os
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    output_dir = os.path.join(base_dir, 'PostProcessing')
+    os.makedirs(output_dir, exist_ok=True)
+    output_name = os.path.join(output_dir, '3dmodel')
     outputoption = 'BLOCK_SURFACES'
+
+    # Ensure modelfile is an absolute path
+    if not os.path.isabs(modelfile):
+        modelfile = os.path.join(base_dir, modelfile)
 
     #Calculate the model
     start = time.time()

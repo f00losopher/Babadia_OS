@@ -1,0 +1,37 @@
+[project]
+name = "pynoddyinversion"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "deap>=1.4.4",
+    "ipython>=9.13.0",
+    "ipywidgets>=8.1.8",
+    "itk>=5.4.6",
+    "itkwidgets>=0.32.4",
+    "jupyterlab>=4.5.7",
+    "jupyterlab-server>=2.28.0",
+    "k3d>=2.17.0",
+    "libarchive-c>=5.3",
+    "marimo>=0.23.6",
+    "matplotlib>=3.10.9",
+    "meshio>=5.3.5",
+    "notebook>=7.5.6",
+    "numpy>=2.4.5",
+    "pandas>=3.0.3",
+    "plotly>=6.7.0",
+    "pyevtk>=1.6.0",
+    "python-dateutil>=2.9.0.post0",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.1",
+    "shapely>=2.1.2",
+    "vedo>=2026.6.1",
+    "vtk>=9.6.1",
+]
+
+[tool.marimo.runtime]
+output_max_bytes = 60_000_000
+
+[tool.pyright]
+extraPaths = ["code"]

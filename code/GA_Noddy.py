@@ -19,9 +19,9 @@ import SimulationUtilities as sim
 
 import numpy as np
 
-import deap_base as base
-import deap_creator as creator
-import deap_init as init
+from deap import base
+from deap import creator
+from deap import tools as init
 
 
 def GA_Noddy(HypP):

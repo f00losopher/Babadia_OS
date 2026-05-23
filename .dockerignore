@@ -1,0 +1,42 @@
+# Version control & environments
+.git
+.venv
+code/.venv
+__pycache__
+code/__pycache__
+*.pyc
+
+# Runtime scratch output
+Combo_Scratch
+code/Combo_Scratch
+
+# Large generated HTML files
+code/my_model.html
+code/my_geology_model.html
+
+# Legacy notebook (25 MB)
+code/run_PyNoddyInversionThread.ipynb
+
+# VTK surface files (generated at runtime)
+*.vtk
+code/*.vtk
+
+# IDE / OS / checkpoints
+.ipynb_checkpoints
+code/.ipynb_checkpoints
+__marimo__
+code/__marimo__
+
+# Images not needed in container
+*.PNG
+InversionExample.png
+Github.PNG
+
+# Old config files not needed
+environment.yml
+postBuild
+apt.txt
+setup.py
+
+# uv lock cache
+code/.venv

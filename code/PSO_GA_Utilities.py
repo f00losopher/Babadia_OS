@@ -24,6 +24,21 @@ import SimulationUtilities as sim
 ###########################
 ## Evaluation utilities
 ###########################            
+def calculate_fitness_values(err_dict, fitness_obj):
+    err_weighted = []
+    for dt in fitness_obj.datatypes:
+        norm_err = err_dict[dt] / fitness_obj.dat_norm_wts[dt]
+        if fitness_obj.errNorm == 'L2':
+            norm_err = norm_err**2
+        elif fitness_obj.errNorm == 'Lhalf':
+            norm_err = norm_err**0.5
+        err = np.mean(norm_err)
+        err_weighted.append(err * fitness_obj.dat_opt_wts[dt])
+    if fitness_obj.method == 'GA':
+        return (np.sum(err_weighted),)
+    else:
+        return tuple(err_weighted)
+
 def EvaluateError(individual, P):
     '''Evaluate the error for a single individual'''
 
@@ -58,9 +73,11 @@ def EvalPopGlobal(population, P, toolbox, folder, verbose,
 
     for ind in population:
         if not ind.fitness.valid:
-            ind.fitness.setValues(EvaluateError(ind, P))
-            if(np.mean(ind.fitness.getValues()) < lowestErr):
-                lowestErr=np.mean(ind.fitness.getValues())
+            err_matrix = EvaluateError(ind, P)
+            ind.fitness.L1_error_matrix = err_matrix
+            ind.fitness.values = calculate_fitness_values(err_matrix, ind.fitness)
+            if(np.mean(ind.fitness.values) < lowestErr):
+                lowestErr=np.mean(ind.fitness.values)
                 P['BestIdxGen'] = P['iterationNum']
                 P['BestIdxP'] = copy.deepcopy(P)
 
@@ -72,7 +89,9 @@ def UpdateDatNormCoef(P, population):
     GI.CalcDatNormCoef(P)
 
     for ind in population:
-        ind.fitness.setDatNormWts(P['DatNormCoef'])  
+        ind.fitness.dat_norm_wts = P['DatNormCoef']
+        if hasattr(ind.fitness, 'L1_error_matrix'):
+            ind.fitness.values = calculate_fitness_values(ind.fitness.L1_error_matrix, ind.fitness)
             
 def EvalPopLocal(population, P, toolbox, folder, verbose,
                  ModelParamTable, variableNames):
@@ -84,11 +103,13 @@ def EvalPopLocal(population, P, toolbox, folder, verbose,
 
     for ind in population:
         if not ind.fitness.valid:
-            ind.fitness.setValues(EvaluateError(ind, P))
+            err_matrix = EvaluateError(ind, P)
+            ind.fitness.L1_error_matrix = err_matrix
+            ind.fitness.values = calculate_fitness_values(err_matrix, ind.fitness)
             UpdateLocalWts(P)
             SetLocalNonNormErrors(P, ind)
-            if(np.mean(ind.fitness.getValues()) < lowestErr):
-                lowestErr=np.mean(ind.fitness.getValues())
+            if(np.mean(ind.fitness.values) < lowestErr):
+                lowestErr=np.mean(ind.fitness.values)
                 P['BestIdxGen'] = P['iterationNum']
                 P['BestIdxP'] = copy.deepcopy(P)
 
@@ -138,19 +159,25 @@ def UpdateOptWeights(population, P, gen):
         sample5 = np.random.uniform(0,1,5)
         weights = sample5/np.sum(sample5)
         for ind in population:
-            ind.fitness.setDataOptWts(weights)
+            ind.fitness.dat_opt_wts = weights
+            if hasattr(ind.fitness, 'L1_error_matrix'):
+                ind.fitness.values = calculate_fitness_values(ind.fitness.L1_error_matrix, ind.fitness)
 
     elif(P['HypP']['MO_WeightingMethod']=='Extreme'):
         index = int(np.mod(np.floor(float(gen)/P['HypP']['MO_SwitchWeightFreq'])+P['HypP']['StartIdx'], 5))
         weights = np.zeros((5,))
         weights[index] =1
         for ind in population:
-            ind.fitness.setDataOptWts(weights)
+            ind.fitness.dat_opt_wts = weights
+            if hasattr(ind.fitness, 'L1_error_matrix'):
+                ind.fitness.values = calculate_fitness_values(ind.fitness.L1_error_matrix, ind.fitness)
     else:
         if(gen==0):
             for ind in population:
                 weights = np.ones((5,))/5.0
-                ind.fitness.setDataOptWts(weights)
+                ind.fitness.dat_opt_wts = weights
+                if hasattr(ind.fitness, 'L1_error_matrix'):
+                    ind.fitness.values = calculate_fitness_values(ind.fitness.L1_error_matrix, ind.fitness)
     
     if(weights is not None):
         P['data_wts']={}
@@ -268,7 +295,7 @@ def selStochasticUniversalSamplingMinimize(individuals, k, fit_attr="fitness"):
     
     Error=[]
     for i in range(len(individuals)):
-        Error.append(float(np.mean(individuals[i].fitness.getValues())))
+        Error.append(float(np.mean(individuals[i].fitness.values)))
     
     Error=np.asarray(Error)
     Fitness = 1.0/Error
@@ -314,7 +341,7 @@ def selRouletteMinimize(individuals, k, fit_attr="fitness"):
     """
     Error=[]
     for i in range(len(individuals)):
-        Error.append(float(np.mean(individuals[i].fitness.getValues())))
+        Error.append(float(np.mean(individuals[i].fitness.values)))
     
     Error=np.asarray(Error)
     Fitness = 1.0/Error
@@ -859,7 +886,7 @@ def Record2FileNSGA(folder, vNames, pop, P, ModelParamTable, gen, append=False):
     LowestErrorParameters = 0
     for i in range(len(pop)):
         Parameters=np.asarray(pop[i])
-        Err = np.asarray(pop[i].fitness.getValues())
+        Err = np.asarray(pop[i].fitness.values)
         SumErr = np.mean(Err)
         genP = np.asarray(gen)
 #        allItems=np.concatenate((genP.reshape(-1,1), Err.reshape(-1,1), Parameters.reshape(-1,1)))
